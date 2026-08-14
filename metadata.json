@@ -1,0 +1,6 @@
+{
+  "name": "Interactive Birthday Letter",
+  "description": "A cinematic, intimate interactive birthday memory archive and handwriting love letter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
