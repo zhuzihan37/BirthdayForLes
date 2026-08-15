@@ -8,7 +8,7 @@
   <!-- Google Fonts: Cormorant Garamond, Playfair Display, Caveat, Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Playfair+Di splay:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <style>
     /* =========================================================================
@@ -65,6 +65,7 @@
       pointer-events: none;
       z-index: 999;
       opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     }
 
     /* Canvas for subtle floating stardust / light dust */
@@ -106,29 +107,1241 @@
       user-select: none;
     }
 
-    /* ... (rest of CSS omitted for brevity in this commit message) ... */
+    #music-control:hover {
+      border-color: var(--border-gold);
+      color: var(--text-ivory);
+      background: rgba(26, 25, 23, 0.85);
+    }
+
+    .paper-mode #music-control {
+      background: rgba(247, 243, 236, 0.8);
+      border-color: rgba(35, 32, 28, 0.15);
+      color: var(--ink-muted);
+    }
+
+    .paper-mode #music-control:hover {
+      border-color: var(--muted-gold);
+      color: var(--ink-charcoal);
+    }
+
+    .sound-wave {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 14px;
+    }
+
+    .sound-bar {
+      width: 2px;
+      background-color: var(--muted-gold);
+      border-radius: 1px;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+
+    .playing .sound-bar:nth-child(1) { animation: wave 1.1s ease-in-out infinite alternate; }
+    .playing .sound-bar:nth-child(2) { animation: wave 0.8s ease-in-out infinite alternate 0.2s; }
+    .playing .sound-bar:nth-child(3) { animation: wave 1.3s ease-in-out infinite alternate 0.4s; }
+
+    @keyframes wave {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    /* =========================================================================
+       APP STAGES CONTAINER
+       ========================================================================= */
+    #app {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      z-index: 10;
+    }
+
+    .stage {
+      display: none;
+      opacity: 0;
+      transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .stage.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       STAGE 2: MEMORY FRAGMENTS
+       ========================================================================= */
+    #stage-memory {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 80px 24px 60px;
+      position: relative;
+    }
+
+    .memory-header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInDown 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .memory-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: var(--text-ivory);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      text-shadow: 0 0 30px rgba(255, 255, 255, 0.08);
+    }
+
+    .memory-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      font-weight: 400;
+    }
+
+    .memory-counter {
+      margin-top: 14px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--muted-gold);
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    /* Organic Floating Fragment Stage */
+    .fragments-space {
+      position: relative;
+      width: 100%;
+      max-width: 1020px;
+      min-height: 480px;
+      margin: 20px auto 40px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* Desktop Organic Scattering */
+    @media (min-width: 768px) {
+      .fragments-space {
+        height: 520px;
+        display: block;
+      }
+
+      .fragment-item {
+        position: absolute !important;
+      }
+
+      /* Non-grid organic positioning */
+      .frag-vinyl { top: 6%; left: 16%; }
+      .frag-hongkong { top: 28%; left: 74%; }
+      .frag-tango { top: 46%; left: 45%; }
+      .frag-school { top: 62%; left: 14%; }
+      .frag-bookstore { top: 72%; left: 68%; }
+    }
+
+    .fragment-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 18px 24px;
+      background: rgba(22, 21, 20, 0.5);
+      border: 1px solid var(--border-dark);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      animation: float 6s ease-in-out infinite;
+      user-select: none;
+      width: 145px;
+    }
+
+    .fragment-item:nth-child(1) { animation-delay: 0s; }
+    .fragment-item:nth-child(2) { animation-delay: 1.2s; }
+    .fragment-item:nth-child(3) { animation-delay: 2.4s; }
+    .fragment-item:nth-child(4) { animation-delay: 3.6s; }
+    .fragment-item:nth-child(5) { animation-delay: 4.8s; }
+
+    .fragment-item:hover, .fragment-item:focus {
+      transform: translateY(-8px) scale(1.05);
+      border-color: var(--border-gold);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.7), 0 0 24px var(--gold-glow);
+      background: rgba(30, 28, 26, 0.85);
+    }
+
+    .fragment-item.viewed {
+      border-color: rgba(197, 168, 128, 0.4);
+    }
+
+    .fragment-item.viewed::after {
+      content: '●';
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 8px;
+      color: var(--muted-gold);
+      opacity: 0.8;
+    }
+
+    .fragment-icon-wrap {
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      color: var(--gold-light);
+      transition: transform 0.4s ease;
+    }
+
+    .fragment-item:hover .fragment-icon-wrap {
+      transform: scale(1.1);
+      color: #fff;
+    }
+
+    .fragment-icon-wrap svg {
+      width: 100%;
+      height: 100%;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 6px rgba(197, 168, 128, 0.3));
+    }
+
+    .fragment-label {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--text-ivory);
+      text-transform: uppercase;
+      transition: color 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .fragment-item:hover .fragment-label {
+      color: var(--gold-light);
+    }
+
+    /* Floating keyframes */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(0.8deg); }
+    }
+
+    /* Bottom continue prompt */
+    .all-found-container {
+      margin-top: 20px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .all-found-container.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .all-found-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      letter-spacing: 0.1em;
+      margin-bottom: 18px;
+    }
+
+    .btn-continue {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 32px;
+      background: transparent;
+      border: 1px solid var(--border-gold);
+      color: var(--text-ivory);
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+    }
+
+    .btn-continue:hover {
+      background: rgba(197, 168, 128, 0.15);
+      border-color: var(--gold-light);
+      box-shadow: 0 0 20px var(--gold-glow);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================================
+       MEMORY OVERLAY CARD
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(8, 7, 7, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .memory-card {
+      background: #151413;
+      border: 1px solid rgba(197, 168, 128, 0.25);
+      box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0, 0, 0, 0.6);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      position: relative;
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 36px 32px 40px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--muted-gold) transparent;
+    }
+
+    .modal-backdrop.open .memory-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .card-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: color 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-close:hover {
+      color: var(--text-ivory);
+    }
+
+    .card-header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    .card-text {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.8;
+      color: #dfdbd4;
+      margin-bottom: 28px;
+      white-space: pre-line;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+    }
+
+    /* Images Gallery inside Card */
+    .card-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 1 Image: Large hero */
+    .gallery-1 .photo-item {
+      width: 100%;
+      height: 320px;
+    }
+
+    /* 2 Images: Side-by-side or asymmetric */
+    .gallery-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .gallery-2 .photo-item {
+      height: 220px;
+    }
+
+    /* 3 Images: 1 large top + 2 small bottom */
+    .gallery-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .gallery-3 .photo-item:nth-child(1) {
+      grid-column: span 2;
+      height: 240px;
+    }
+    .gallery-3 .photo-item:nth-child(2),
+    .gallery-3 .photo-item:nth-child(3) {
+      height: 170px;
+    }
+
+    @media (max-width: 580px) {
+      .gallery-2, .gallery-3 {
+        grid-template-columns: 1fr;
+      }
+      .gallery-3 .photo-item:nth-child(1) {
+        grid-column: span 1;
+      }
+      .memory-card {
+        padding: 28px 20px 32px;
+      }
+    }
+
+    .photo-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      background: #1c1a18;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 0.4s ease, border-color 0.4s ease;
+    }
+
+    .photo-item:hover {
+      transform: scale(1.02);
+      border-color: var(--border-gold);
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Aesthetic Vintage Film Placeholder when image src is empty or not yet replaced */
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1d1b19 0%, #151413 100%);
+      color: var(--muted-gold);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      border: 1px dashed rgba(197, 168, 128, 0.25);
+      border-radius: 8px;
+    }
+
+    .photo-placeholder svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+
+    .photo-placeholder span {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .photo-placeholder small {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       LIGHTBOX / FULLSCREEN IMAGE VIEWER
+       ========================================================================= */
+    #lightbox {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 5, 5, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      background: transparent;
+      border: none;
+      color: var(--text-ivory);
+      font-size: 32px;
+      cursor: pointer;
+      padding: 8px;
+      line-height: 1;
+      opacity: 0.7;
+      transition: opacity 0.3s ease;
+      z-index: 10001;
+    }
+
+    .lightbox-close:hover {
+      opacity: 1;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #lightbox-img {
+      max-width: 90vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(20, 19, 18, 0.6);
+      border: 1px solid var(--border-dark);
+      color: var(--text-ivory);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.3s ease;
+      z-index: 10000;
+    }
+
+    .lightbox-nav:hover {
+      background: rgba(30, 28, 26, 0.9);
+      border-color: var(--muted-gold);
+    }
+
+    .lightbox-prev { left: 24px; }
+    .lightbox-next { right: 24px; }
+
+    /* =========================================================================
+       STAGE 3: ONE LAST QUESTION
+       ========================================================================= */
+    #stage-question {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px 24px;
+      text-align: center;
+      position: relative;
+      background: #080808;
+    }
+
+    .question-box {
+      max-width: 620px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .question-prompt {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-weight: 300;
+      line-height: 1.5;
+      color: var(--text-ivory);
+      margin-bottom: 48px;
+      letter-spacing: 0.06em;
+      transition: opacity 0.8s ease;
+    }
+
+    .question-options {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      max-width: 420px;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .option-btn {
+      padding: 16px 28px;
+      background: rgba(22, 20, 19, 0.4);
+      border: 1px solid var(--border-dark);
+      border-radius: 30px;
+      color: #dfdbd4;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .option-btn:hover {
+      border-color: var(--border-gold);
+      background: rgba(30, 28, 26, 0.85);
+      color: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Revelation Messages */
+    .reveal-box {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .wrong-answer-text {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #8a8279;
+      margin-bottom: 24px;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    .emotional-reveal-text {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-style: italic;
+      color: var(--gold-light);
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+      text-shadow: 0 0 35px var(--gold-glow);
+    }
+
+    .unlocked-tag {
+      margin-top: 32px;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--muted-gold);
+      opacity: 0;
+      transition: opacity 1s ease 0.6s, letter-spacing 1.2s ease 0.6s;
+    }
+
+    /* =========================================================================
+       STAGE PRELUDE: BEFORE THE LETTER
+       ========================================================================= */
+    #stage-prelude {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .prelude-line-1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-style: italic;
+      color: var(--text-ivory);
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    .prelude-line-2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--text-muted);
+      margin-top: 16px;
+      font-weight: 300;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    /* =========================================================================
+       STAGE 4: THE LETTER (WARM IVORY PAPER EXPERIENCE)
+       ========================================================================= */
+    #stage-letter {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      width: 100%;
+      padding: 100px 24px 120px;
+      position: relative;
+      background-color: var(--paper-ivory);
+      color: var(--ink-charcoal);
+    }
+
+    /* Delicate Paper Texture Background Overlay */
+    .paper-texture {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2323201c' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
+    }
+
+    .letter-container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+      padding: 0 8px;
+    }
+
+    /* Fast-forward / Skip handwriting button */
+    .letter-controls {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 32px;
+    }
+
+    .btn-skip-handwriting {
+      background: transparent;
+      border: 1px solid rgba(35, 32, 28, 0.15);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      opacity: 0.6;
+    }
+
+    .btn-skip-handwriting:hover {
+      opacity: 1;
+      border-color: var(--ink-charcoal);
+      color: var(--ink-charcoal);
+    }
+
+    /* Salutation */
+    .letter-salutation {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.5vw, 2.8rem);
+      font-weight: 500;
+      color: var(--ink-charcoal);
+      letter-spacing: 0.03em;
+      margin-bottom: 44px;
+      min-height: 48px;
+    }
+
+    /* Letter Body Sections */
+    .letter-content {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .letter-paragraph {
+      font-family: var(--font-hand);
+      font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+      line-height: 1.8;
+      color: var(--ink-charcoal);
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      word-break: break-word;
+      white-space: pre-wrap;
+      position: relative;
+    }
+
+    /* Elegant Writing cursor */
+    .writing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: var(--muted-gold);
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Letter Images */
+    .letter-photo-wrapper {
+      margin: 18px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px -10px rgba(35, 32, 28, 0.12);
+      border: 8px solid #ffffff;
+      background: #ffffff;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s ease, transform 1s ease, box-shadow 0.4s ease;
+    }
+
+    .letter-photo-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-photo-wrapper:hover {
+      box-shadow: 0 20px 48px -8px rgba(35, 32, 28, 0.2);
+    }
+
+    .letter-photo-wrapper img {
+      width: 100%;
+      height: auto;
+      max-height: 480px;
+      object-fit: cover;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .letter-photo-caption {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 12px 16px 6px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Multi-photo grid in letter */
+    .letter-multi-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    @media (max-width: 540px) {
+      .letter-multi-photos {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Final Sign-off */
+    .letter-signoff {
+      margin-top: 60px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(35, 32, 28, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .letter-signoff.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .signoff-hbd {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      font-weight: 500;
+      color: var(--ink-charcoal);
+      letter-spacing: 0.05em;
+    }
+
+    .signoff-wishes {
+      font-family: var(--font-hand);
+      font-size: clamp(1.4rem, 3vw, 1.75rem);
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+
+    .signoff-name {
+      margin-top: 24px;
+      align-self: flex-end;
+      font-family: 'Alex Brush', var(--font-hand);
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      color: var(--ink-charcoal);
+      padding-right: 12px;
+    }
+
+    /* Keyframe Utilities */
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
   </style>
 </head>
 <body>
-  <!-- App container and content omitted for brevity -->
 
-  <!-- LETTER SECTION -->
-  <section id="stage-letter">
-    <div class="letter-container">
-      <div class="letter-controls">
-        <button class="btn-skip-handwriting">Skip Handwriting</button>
+  <!-- Minimal Film Grain Overlay -->
+  <div class="film-grain"></div>
+
+  <!-- Atmospheric Dust / Light particle canvas -->
+  <canvas id="dust-canvas"></canvas>
+
+  <!-- Audio Controller (top-right) -->
+  <div id="music-control" title="Toggle background ambient melody">
+    <div class="sound-wave">
+      <div class="sound-bar"></div>
+      <div class="sound-bar"></div>
+      <div class="sound-bar"></div>
+    </div>
+    <span id="music-label">Music</span>
+  </div>
+
+  <audio id="bg-audio" loop preload="auto"></audio>
+
+  <!-- Main Multi-stage Application -->
+  <main id="app">
+
+    <!-- =======================================================================
+         STAGE 2: MEMORY FRAGMENTS
+         ======================================================================= -->
+    <section id="stage-memory" class="stage active">
+      <div class="memory-header">
+        <h1 class="memory-title">MEMORY FRAGMENTS</h1>
+        <p class="memory-subtitle">Some things are better when they're shared.</p>
+        <div id="memory-counter" class="memory-counter">0 / 5 DISCOVERED</div>
       </div>
 
-      <h1 class="letter-salutation">亲爱的</h1>
+      <!-- Floating organic items container -->
+      <div class="fragments-space" id="fragments-space">
+        <!-- Injected via JavaScript -->
+      </div>
 
-      <div class="letter-content">
-        <!-- Other paragraphs above... -->
+      <!-- Continue button appears when all 5 are explored -->
+      <div class="all-found-container" id="all-found-container">
+        <div class="all-found-text">You found them all.</div>
+        <button class="btn-continue" id="btn-to-question">
+          <span>CONTINUE</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
 
-        <!-- REPLACED PARAGRAPH START -->
-        <div class="letter-paragraph">
+    <!-- =======================================================================
+         STAGE 3: ONE LAST QUESTION
+         ======================================================================= -->
+    <section id="stage-question" class="stage">
+      <div class="question-box" id="question-box">
+        <h2 class="question-prompt" id="question-prompt">
+          If you could save one moment from now,<br/>what would you keep?
+        </h2>
+        <div class="question-options" id="question-options">
+          <button class="option-btn" data-choice="0">A MOMENT OF TRAVEL</button>
+          <button class="option-btn" data-choice="1">ONE ORDINARY NIGHT</button>
+          <button class="option-btn" data-choice="2">A MOMENT OF LAUGHTER</button>
+        </div>
+      </div>
+
+      <!-- Reveal container triggered on answer -->
+      <div class="reveal-box" id="reveal-box">
+        <div class="wrong-answer-text" id="wrong-answer-text">Wrong answer.</div>
+        <div class="emotional-reveal-text" id="emotional-reveal-text">The answer was always you.</div>
+        <div class="unlocked-tag" id="unlocked-tag">UNLOCKED</div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         STAGE PRELUDE: BEFORE THE LETTER
+         ======================================================================= -->
+    <section id="stage-prelude" class="stage">
+      <div class="prelude-line-1" id="prelude-line-1">You found it.</div>
+      <div class="prelude-line-2" id="prelude-line-2">One last thing before you go.</div>
+    </section>
+
+    <!-- =======================================================================
+         STAGE 4: THE LETTER (WARM IVORY PAPER)
+         ======================================================================= -->
+    <section id="stage-letter" class="stage">
+      <div class="paper-texture"></div>
+
+      <div class="letter-container">
+        <div class="letter-controls">
+          <button class="btn-skip-handwriting" id="btn-skip-handwriting">Reveal Full Letter</button>
+        </div>
+
+        <div class="letter-salutation" id="letter-salutation"></div>
+
+        <div class="letter-content" id="letter-content">
+          <!-- Dynamically typed & revealed sections -->
+        </div>
+
+        <div class="letter-signoff" id="letter-signoff">
+          <div class="signoff-hbd" id="signoff-hbd">Happy Birthday.</div>
+          <div class="signoff-wishes" id="signoff-wishes">
+            I hope 19 will be kind to you.<br/><br/>
+            And I hope, wherever we end up,<br/>there will always be something worth sharing with you.
+          </div>
+          <div class="signoff-name" id="signoff-name">— YOUR NAME</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MEMORY OVERLAY MODAL
+       ========================================================================= -->
+  <div class="modal-backdrop" id="memory-modal">
+    <div class="memory-card" id="memory-card">
+      <button class="card-close" id="modal-close-btn">
+        <span>&times; CLOSE</span>
+      </button>
+
+      <div class="card-header">
+        <h3 class="card-title" id="modal-title">TITLE</h3>
+      </div>
+
+      <div class="card-text" id="modal-text"></div>
+
+      <div class="card-gallery" id="modal-gallery"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LIGHTBOX IMAGE VIEWER
+       ========================================================================= -->
+  <div id="lightbox">
+    <button class="lightbox-close" id="lightbox-close">&times;</button>
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev">&#8592;</button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="Fullscreen memory view" />
+    </div>
+    <button class="lightbox-nav lightbox-next" id="lightbox-next">&#8594;</button>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT: EDITABLE CONTENT & INTERACTION ENGINE
+       ========================================================================= -->
+  <script>
+    // =========================================================================
+    // ======================== EDIT YOUR CONTENT HERE ========================
+    // =========================================================================
+
+    // ===== EDIT BOYFRIEND NAME HERE =====
+    const boyfriendName = "My Love";
+
+    // ===== EDIT YOUR NAME / SIGNATURE HERE =====
+    const senderName = "— Yours Forever";
+
+    // ===== EDIT BACKGROUND MUSIC HERE =====
+    // Place your mp3 audio file in "assets/music/background.mp3"
+    // If the file is not yet available, the built-in ambient piano soundscape will play gracefully!
+    const backgroundMusicPath = "assets/music/background.mp3";
+
+    // =========================================================================
+    // ===== 1. FIVE MEMORY FRAGMENTS DATA (STAGE 2) =====
+    // =========================================================================
+    // Tip: Supports 1, 2, or 3 images per memory fragment.
+    // If images are not yet added, an elegant warm film slide placeholder is shown automatically.
+    const memoryFragments = {
+      vinyl: {
+        id: "vinyl",
+        label: "VINYL",
+        title: "VINYL RECORD",
+        className: "frag-vinyl",
+        
+        // ===== EDIT TEXT HERE =====
+        text: `你最爱的黑胶唱片。无尽的浪漫氛围，无敌的音质，和...音乐本身的美好`,
+
+        // ===== EDIT IMAGES HERE =====
+        images: [
+          "assets/images/vinyl01.jpg",
+          "assets/images/vinyl02.jpg"
+        ]
+      },
+
+      hongkong: {
+        id: "hongkong",
+        label: "HONG KONG",
+        title: "HONG KONG",
+        className: "frag-hongkong",
+
+        // ===== EDIT TEXT HERE =====
+        text: `很魔幻的城市，疯狂但又理智，头晕目眩欲罢不能`,
+
+        // ===== EDIT IMAGES HERE =====
+        images: [
+          "assets/images/hongkong.jpg"
+        ]
+      },
+
+      tango: {
+        id: "tango",
+        label: "TANGO",
+        title: "TANGO",
+        className: "frag-tango",
+
+        // ===== EDIT TEXT HERE =====
+        text: `终于学了成年人的舞蹈。和你跳舞好紧张，我们离得好近，你的目光像燃烧的剑划过我身上和面庞`,
+
+        // ===== EDIT IMAGES HERE =====
+        images: [
+          "assets/images/tango01.jpg",
+          "assets/images/tango02.jpg",
+          "assets/images/tango03.jpg"
+        ]
+      },
+
+      school: {
+        id: "school",
+        label: "SCHOOL",
+        title: "SCHOOL DAYS",
+        className: "frag-school",
+
+        // ===== EDIT TEXT HERE =====
+        text: `Us in thr campus`,
+
+        // ===== EDIT IMAGES HERE =====
+        images: [
+          "assets/images/school.jpg"
+        ]
+      },
+
+      bookstore: {
+        id: "Random Events",
+        label: "RandomEvents",
+        title: "RandomEvents",
+        className: "frag-bookstore",
+
+        // ===== EDIT TEXT HERE =====
+        text: `周末简直转瞬即逝！！`,
+
+        // ===== EDIT IMAGES HERE =====
+        images: [
+          "assets/images/bookstore.jpg"
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ===== 2. ONE LAST QUESTION DATA (STAGE 3) =====
+    // =========================================================================
+    const questionData = {
+      // ===== EDIT QUESTION TEXT HERE =====
+      prompt: `If you could save one moment from now,\nwhat would you keep?`,
+
+      // ===== EDIT OPTIONS HERE =====
+      options: [
+        "A MOMENT OF TRAVEL",
+        "ONE ORDINARY NIGHT",
+        "A MOMENT OF LAUGHTER"
+      ],
+
+      // ===== EDIT REVEAL TEXT HERE =====
+      wrongAnswerText: "Wrong answer.",
+      emotionalReveal: "The answer was always you.",
+      unlockedText: "UNLOCKED"
+    };
+
+    // =========================================================================
+    // ===== 3. YOUR LETTER CONTENT & PHOTO SECTIONS (STAGE 4) =====
+    // =========================================================================
+    // You can freely order text and images!
+    // type: "text" | "image" | "double-image"
+    const letterSections = [
+      // ===== EDIT SECTION 1 (TEXT) =====
+      {
+        type: "text",
+        content: `Happy birthday, my boy!!
+
 虽然我们现在远隔万里，但很奇怪，当我真正站在广阔的天地之间，面对欧洲陌生而美丽的风景时，第一个想起的人还是你。我会下意识地想，如果你也在这里就好了。那些让我觉得快乐、自由、惊喜的瞬间，我也总会想和你分享。
 
-19岁本来就是一个应该去闯荡的年纪，而���又从来不是一个安于现状的人。所以我希望你在新的一岁里，能够真正地放开手脚去生活。去做你真正想做的事，去见你真正想见的人，去追逐那些你真正热爱的东西，不要总是被你口中的那些阻碍和羁绊困住。这个年纪拥有的自由、勇气和可能性，或许以后还会有，但不会再以同样的方式出现。
+19岁本来就是一个应该去闯荡的年纪，而你又从来不是一个安于现状的人。所以我希望你在新的一岁里，能够真正地放开手脚去生活。去做你真正想做的事，去见你真正想见的人，去追逐那些你真正热爱的东西，不要总是被你口中的那些阻碍和羁绊困住。这个年纪拥有的自由、勇气和可能性，或许以后还会有，但不会再以同样的方式出现。
 
 我也希望你能更爱自己，也更珍惜身边真正爱你的人。
 
@@ -152,24 +1365,860 @@
 
 就像你说的，你确实不适合被禁锢在某一个地方。尤其是中国，我们都知道自己为什么会有这样的感受。你想看的世界远比眼前更大，你想要的生活也远不止一种可能。所以我希望你能够如你所愿，在你真正想扎根的地方建立自己的生活，同时也一直向外延伸，去任何你想去的地方，认识你想认识的人，经历你想经历的事情。走得再远，也始终有一个可以回去的地方。
 
-愿新的一岁给你更宽广的认知，也给你更多真正属于自己的选择。去更多你想探索的地方，学更多你想学的东西，拥有更多值得记住的经历。无论它们是快乐的、痛苦的、令人困惑的，还是让你害怕的，都好好去经历。我想看到的从来不只是你过得顺利，而是你真正地活��这一岁。
+愿新的一岁给你更宽广的认知，也给你更多真正属于自己的选择。去更多你想探索的地方，学更多你想学的东西，拥有更多值得记住的经历。无论它们是快乐的、痛苦的、令人困惑的，还是让你害怕的，都好好去经历。我想看到的从来不只是你过得顺利，而是你真正地活过这一岁。
 
 好好生活，好好读书，好好爱你喜欢的人，也好好爱自己。
 
 我很珍惜我们之间的感情，也很庆幸能够在我们人生最热烈、最奔放的年纪遇见你。未来会把我们带去哪里，我不知道，但我希望无论我们最后走向怎样的人生，都不要忘记现在的自己，也不要忘记曾经如此真诚地喜欢过这个世界。
 
 我愿意做你的知心朋友，也愿意做你的恋人。如果你有任何想表达、想倾诉的事情、想法或者念头，都可以来找我。我很愿意做倾听者，尤其是做你的倾听者。
-        </div>
-        <!-- REPLACED PARAGRAPH END -->
 
-        <!-- Other paragraphs below... -->
-      </div>
+Happy birthday, my boy.
 
-    </div>
-  </section>
+希望你在19岁这一年，拥有更多自由，也拥有承担自由的勇气；拥有更多选择，也拥有面对选择的力量。
 
-  <script>
-    // Minimal JS bootstrap (omitted)
+愿你忠于自己，去你想去的地方，成为你想成为的人。
+
+新的一岁，平安顺遂。
+
+Love you three thousand times. 💗`
+      }
+      // If you wish to add photos into the letter later, you can add:
+      // , { type: "image", src: "assets/images/letter01.jpg", caption: "Caption here" }
+    ];
+
+    // =========================================================================
+    // ===== 4. FINAL CLOSING WISHES & MESSAGE =====
+    // =========================================================================
+    const finalWishes = {
+      // ===== EDIT BIRTHDAY HEADER =====
+      heading: "Happy Birthday.",
+
+      // ===== EDIT CLOSING PARAGRAPHS =====
+      message: `I hope 19 will be kind to you.
+
+And I hope, wherever we end up,
+there will always be something worth sharing with you.`
+    };
+
+    // =========================================================================
+    // ==================== END OF EDITABLE CONTENT AREA =======================
+    // =========================================================================
+
+
+    /* =========================================================================
+       CUSTOM SVG LINE ILLUSTRATIONS (Refined Ivory & Muted Gold)
+       ========================================================================= */
+    const iconsSVG = {
+      vinyl: `
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor">
+          <circle cx="30" cy="34" r="22" stroke-width="1.2" />
+          <circle cx="30" cy="34" r="16" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/>
+          <circle cx="30" cy="34" r="10" stroke-width="0.8" opacity="0.4"/>
+          <circle cx="30" cy="34" r="4" stroke-width="1.2" fill="rgba(197, 168, 128, 0.2)"/>
+          <circle cx="30" cy="34" r="1" fill="currentColor"/>
+          <!-- Tonearm -->
+          <path d="M48 14 L50 20 L38 34" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="48" cy="14" r="3" stroke-width="1.2"/>
+          <rect x="36" y="32" width="4" height="4" rx="1" transform="rotate(-45 38 34)" fill="currentColor" opacity="0.8"/>
+        </svg>
+      `,
+      hongkong: `
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor">
+          <!-- Victoria Harbour Skyline -->
+          <path d="M8 48 L14 48 L14 30 L20 30 L20 48 L26 48 L26 22 L32 14 L32 48 L38 48 L38 26 L44 26 L44 48 L50 48 L50 36 L56 36 L56 48" stroke-width="1.2" />
+          <!-- Tower Spire -->
+          <line x1="32" y1="14" x2="32" y2="8" stroke-width="1" />
+          <!-- Neon Moon / Sun arc -->
+          <path d="M46 16 A 8 8 0 0 0 46 2" stroke-width="1" stroke-dasharray="2 2" opacity="0.8"/>
+          <!-- Sea Ripples / Star Ferry waterline -->
+          <path d="M6 52 C 16 50, 24 54, 34 52 C 44 50, 52 54, 58 52" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+          <path d="M12 56 C 20 55, 28 57, 36 55 C 44 53, 50 57, 54 55" stroke-width="0.8" stroke-linecap="round" opacity="0.4"/>
+        </svg>
+      `,
+      tango: `
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor">
+          <!-- Stylized Flowing Tango Contour / Ribbon of movement -->
+          <path d="M26 12 C 26 12, 34 8, 38 14 C 42 20, 32 26, 32 32 C 32 38, 42 42, 44 54" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M20 22 C 28 20, 36 28, 28 38 C 22 46, 20 54, 20 54" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Couple connection heads -->
+          <circle cx="28" cy="12" r="3.5" stroke-width="1.2"/>
+          <circle cx="36" cy="14" r="3" stroke-width="1.2" opacity="0.9"/>
+          <!-- Delicate Motion swirls -->
+          <path d="M16 48 C 24 44, 40 46, 48 40" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.6"/>
+        </svg>
+      `,
+      school: `
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor">
+          <!-- Classic University Archway / Clock Tower -->
+          <path d="M14 50 L14 26 L32 12 L50 26 L50 50 Z" stroke-width="1.2"/>
+          <!-- Bell Tower / Steeple -->
+          <path d="M28 12 L28 6 L32 2 L36 6 L36 12" stroke-width="1.1"/>
+          <!-- Roman Arch Doorway -->
+          <path d="M26 50 L26 38 A 6 6 0 0 1 38 38 L38 50 Z" stroke-width="1.2"/>
+          <!-- Windows -->
+          <rect x="20" y="28" width="6" height="8" rx="2" stroke-width="0.9"/>
+          <rect x="38" y="28" width="6" height="8" rx="2" stroke-width="0.9"/>
+          <!-- Ground line -->
+          <line x1="8" y1="50" x2="56" y2="50" stroke-width="1.2"/>
+        </svg>
+      `,
+      bookstore: `
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor">
+          <!-- Open Vintage Book & Reading Silhouette -->
+          <path d="M32 44 C 24 38, 14 38, 8 40 L8 20 C 14 18, 24 18, 32 24 C 40 18, 50 18, 56 20 L56 40 C 50 38, 40 38, 32 44 Z" stroke-width="1.3"/>
+          <line x1="32" y1="24" x2="32" y2="44" stroke-width="1.2"/>
+          <!-- Floating Bookmark Ribbon -->
+          <path d="M32 24 C 32 16, 36 12, 38 8 L42 12 L44 8 C 42 14, 34 18, 32 24" stroke-width="0.9" fill="rgba(197, 168, 128, 0.2)"/>
+          <!-- Soft glow lines -->
+          <path d="M20 28 C 16 27, 12 28, 11 29" stroke-width="0.8" opacity="0.6"/>
+          <path d="M44 28 C 48 27, 52 28, 53 29" stroke-width="0.8" opacity="0.6"/>
+        </svg>
+      `
+    };
+
+
+    /* =========================================================================
+       AUDIO GENERATOR / FALLBACK SYNTHESIZER
+       If MP3 is unavailable locally, plays a tender lofi Rhodes-like chord loop
+       ========================================================================= */
+    let audioCtx = null;
+    let synthPlaying = false;
+    let synthInterval = null;
+    const bgAudio = document.getElementById("bg-audio");
+    const musicControl = document.getElementById("music-control");
+    const musicLabel = document.getElementById("music-label");
+
+    function initAudio() {
+      bgAudio.src = backgroundMusicPath;
+      
+      // Test if audio file plays, else fall back to Web Audio soothing chords
+      bgAudio.onerror = () => {
+        console.log("Custom MP3 not found. Generative ambient chord engine will be used.");
+      };
+    }
+
+    function toggleMusic() {
+      if (!audioCtx) {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        } catch(e) {}
+      }
+
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (!bgAudio.paused) {
+        bgAudio.pause();
+        stopSynth();
+        musicControl.classList.remove("playing");
+        musicLabel.textContent = "Music";
+      } else {
+        const playPromise = bgAudio.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            musicControl.classList.add("playing");
+            musicLabel.textContent = "Playing";
+          }).catch(() => {
+            // Start Web Audio tender ambient chords
+            startSynth();
+            musicControl.classList.add("playing");
+            musicLabel.textContent = "Melody";
+          });
+        } else {
+          startSynth();
+          musicControl.classList.add("playing");
+          musicLabel.textContent = "Melody";
+        }
+      }
+    }
+
+    // Generative delicate ambient chords (Cmaj7 -> Am9 -> Fmaj7 -> Gsus4)
+    function startSynth() {
+      if (synthPlaying || !audioCtx) return;
+      synthPlaying = true;
+
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 261.63, 329.63, 392.00], // Fmaj7
+        [196.00, 293.66, 392.00, 440.00]  // Gsus
+      ];
+
+      let chordIndex = 0;
+
+      function playChord() {
+        if (!synthPlaying || !audioCtx) return;
+        const currentChord = chords[chordIndex];
+        const now = audioCtx.currentTime;
+
+        currentChord.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = i === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.035 / (i + 1), now + 0.8 + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + i * 0.12);
+          osc.stop(now + 6.0);
+        });
+
+        chordIndex = (chordIndex + 1) % chords.length;
+      }
+
+      playChord();
+      synthInterval = setInterval(playChord, 5200);
+    }
+
+    function stopSynth() {
+      synthPlaying = false;
+      if (synthInterval) clearInterval(synthInterval);
+    }
+
+    musicControl.addEventListener("click", toggleMusic);
+
+
+    /* =========================================================================
+       CANVAS PARTICLES (Floating golden stardust)
+       ========================================================================= */
+    const canvas = document.getElementById("dust-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    class DustParticle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.3;
+        this.speedY = (Math.random() - 0.5) * 0.25 - 0.15;
+        this.opacity = Math.random() * 0.5 + 0.2;
+        this.fadeSpeed = (Math.random() * 0.006 + 0.002);
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.opacity += this.fadeSpeed;
+        if (this.opacity > 0.65 || this.opacity < 0.15) {
+          this.fadeSpeed = -this.fadeSpeed;
+        }
+        if (this.y < -10 || this.x < -10 || this.x > canvas.width + 10) {
+          this.reset();
+          this.y = canvas.height + 5;
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(197, 168, 128, ${this.opacity})`;
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = "rgba(197, 168, 128, 0.4)";
+        ctx.fill();
+      }
+    }
+
+    const particleCount = Math.min(45, Math.floor(window.innerWidth / 25));
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new DustParticle());
+    }
+
+    function animateDust() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateDust);
+    }
+    animateDust();
+
+
+    /* =========================================================================
+       STAGE 2: MEMORY FRAGMENTS CONTROLLER
+       ========================================================================= */
+    const fragmentsSpace = document.getElementById("fragments-space");
+    const memoryCounter = document.getElementById("memory-counter");
+    const allFoundContainer = document.getElementById("all-found-container");
+    const btnToQuestion = document.getElementById("btn-to-question");
+
+    const modal = document.getElementById("memory-modal");
+    const modalCloseBtn = document.getElementById("modal-close-btn");
+    const modalTitle = document.getElementById("modal-title");
+    const modalText = document.getElementById("modal-text");
+    const modalGallery = document.getElementById("modal-gallery");
+
+    const viewedMemories = new Set();
+    const totalMemories = Object.keys(memoryFragments).length;
+
+    function renderMemoryFragments() {
+      fragmentsSpace.innerHTML = "";
+
+      Object.entries(memoryFragments).forEach(([key, frag]) => {
+        const item = document.createElement("div");
+        const safeDomId = String(frag.id || key).replace(/[^a-zA-Z0-9_-]/g, '-');
+        item.className = `fragment-item ${frag.className || ''}`;
+        item.id = `frag-${safeDomId}`;
+
+        const iconSvg = iconsSVG[frag.id] || iconsSVG[key] || iconsSVG.bookstore || iconsSVG.vinyl;
+
+        item.innerHTML = `
+          <div class="fragment-icon-wrap">
+            ${iconSvg}
+          </div>
+          <span class="fragment-label">${frag.label}</span>
+        `;
+
+        item.addEventListener("click", () => openMemoryModal(frag, key));
+        fragmentsSpace.appendChild(item);
+      });
+    }
+
+    function openMemoryModal(frag, key) {
+      const memoryKey = frag.id || key;
+      viewedMemories.add(memoryKey);
+      const safeDomId = String(frag.id || key).replace(/[^a-zA-Z0-9_-]/g, '-');
+      const fragElem = document.getElementById(`frag-${safeDomId}`);
+      if (fragElem) fragElem.classList.add("viewed");
+
+      memoryCounter.textContent = `${viewedMemories.size} / ${totalMemories} DISCOVERED`;
+
+      modalTitle.textContent = frag.title;
+      modalText.textContent = frag.text.trim();
+
+      // Render images or graceful fallback placeholders
+      modalGallery.innerHTML = "";
+      const imgs = frag.images && frag.images.length > 0 ? frag.images : [""];
+      modalGallery.className = `card-gallery gallery-${Math.min(imgs.length, 3)}`;
+
+      imgs.forEach((imgSrc, idx) => {
+        const photoDiv = document.createElement("div");
+        photoDiv.className = "photo-item";
+
+        if (imgSrc && imgSrc.trim() !== "") {
+          const img = document.createElement("img");
+          img.src = imgSrc;
+          img.alt = `${frag.title} image ${idx + 1}`;
+          img.referrerPolicy = "no-referrer";
+          
+          // If image file doesn't exist yet, render placeholder safely
+          img.onerror = function() {
+            this.style.display = "none";
+            photoDiv.innerHTML = `
+              <div class="photo-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>${frag.title} MEMORY</span>
+                <small>${frag.label} • PHOTO 0${idx + 1}</small>
+              </div>
+            `;
+          };
+
+          photoDiv.appendChild(img);
+          photoDiv.addEventListener("click", () => openLightbox(imgs, idx));
+        } else {
+          photoDiv.innerHTML = `
+            <div class="photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span>${frag.title} MEMORY</span>
+              <small>${frag.label} • PHOTO 0${idx + 1}</small>
+            </div>
+          `;
+        }
+
+        modalGallery.appendChild(photoDiv);
+      });
+
+      modal.classList.add("open");
+
+      // Check if all 5 unlocked
+      if (viewedMemories.size >= totalMemories) {
+        setTimeout(() => {
+          allFoundContainer.classList.add("visible");
+        }, 800);
+      }
+    }
+
+    function closeMemoryModal() {
+      modal.classList.remove("open");
+    }
+
+    modalCloseBtn.addEventListener("click", closeMemoryModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeMemoryModal();
+    });
+
+
+    /* =========================================================================
+       LIGHTBOX VIEWER
+       ========================================================================= */
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxClose = document.getElementById("lightbox-close");
+    const lightboxPrev = document.getElementById("lightbox-prev");
+    const lightboxNext = document.getElementById("lightbox-next");
+
+    let currentGallery = [];
+    let currentImgIndex = 0;
+
+    function openLightbox(imagesList, startIndex) {
+      currentGallery = imagesList.filter(s => s && s.trim() !== "");
+      if (currentGallery.length === 0) return;
+
+      currentImgIndex = startIndex % currentGallery.length;
+      updateLightboxImage();
+
+      if (currentGallery.length <= 1) {
+        lightboxPrev.style.display = "none";
+        lightboxNext.style.display = "none";
+      } else {
+        lightboxPrev.style.display = "flex";
+        lightboxNext.style.display = "flex";
+      }
+
+      lightbox.classList.add("open");
+    }
+
+    function updateLightboxImage() {
+      lightboxImg.src = currentGallery[currentImgIndex];
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightboxPrev.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentImgIndex = (currentImgIndex - 1 + currentGallery.length) % currentGallery.length;
+      updateLightboxImage();
+    });
+    lightboxNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentImgIndex = (currentImgIndex + 1) % currentGallery.length;
+      updateLightboxImage();
+    });
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox || e.target === lightboxImg.parentElement) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeMemoryModal();
+      } else if (lightbox.classList.contains("open")) {
+        if (e.key === "ArrowLeft") lightboxPrev.click();
+        if (e.key === "ArrowRight") lightboxNext.click();
+      }
+    });
+
+
+    /* =========================================================================
+       STAGE TRANSITIONS
+       ========================================================================= */
+    const stageMemory = document.getElementById("stage-memory");
+    const stageQuestion = document.getElementById("stage-question");
+    const stagePrelude = document.getElementById("stage-prelude");
+    const stageLetter = document.getElementById("stage-letter");
+
+    function switchStage(fromStage, toStage, duration = 800) {
+      fromStage.style.opacity = "0";
+      setTimeout(() => {
+        fromStage.classList.remove("active");
+        fromStage.style.display = "none";
+        
+        toStage.style.display = "flex";
+        toStage.classList.add("active");
+        // Force reflow
+        void toStage.offsetWidth;
+        toStage.style.opacity = "1";
+      }, duration);
+    }
+
+    // Go to Stage 3
+    btnToQuestion.addEventListener("click", () => {
+      switchStage(stageMemory, stageQuestion);
+    });
+
+
+    /* =========================================================================
+       STAGE 3: ONE LAST QUESTION CONTROLLER
+       ========================================================================= */
+    const questionPrompt = document.getElementById("question-prompt");
+    const questionOptions = document.getElementById("question-options");
+    const wrongAnswerText = document.getElementById("wrong-answer-text");
+    const emotionalRevealText = document.getElementById("emotional-reveal-text");
+    const unlockedTag = document.getElementById("unlocked-tag");
+
+    // Populate question text
+    questionPrompt.innerHTML = questionData.prompt.replace(/\n/g, "<br/>");
+    wrongAnswerText.textContent = questionData.wrongAnswerText;
+    emotionalRevealText.textContent = questionData.emotionalReveal;
+    unlockedTag.textContent = questionData.unlockedText;
+
+    const optionBtns = questionOptions.querySelectorAll(".option-btn");
+    optionBtns.forEach((btn, idx) => {
+      if (questionData.options[idx]) {
+        btn.textContent = questionData.options[idx];
+      }
+      btn.addEventListener("click", () => handleQuestionAnswer());
+    });
+
+    let questionAnswered = false;
+
+    function handleQuestionAnswer() {
+      if (questionAnswered) return;
+      questionAnswered = true;
+
+      // 1. Fade out buttons & prompt
+      questionOptions.style.opacity = "0";
+      questionOptions.style.pointerEvents = "none";
+      questionPrompt.style.opacity = "0";
+
+      // 2. Pause ~1s, show "Wrong answer."
+      setTimeout(() => {
+        wrongAnswerText.style.opacity = "0.7";
+
+        // 3. Pause ~1.2s, reveal emotional truth
+        setTimeout(() => {
+          wrongAnswerText.style.opacity = "0";
+          
+          setTimeout(() => {
+            emotionalRevealText.style.opacity = "1";
+            emotionalRevealText.style.transform = "scale(1)";
+            unlockedTag.style.opacity = "0.9";
+            unlockedTag.style.letterSpacing = "0.45em";
+
+            // 4. Pause ~2.2s, transition to PRELUDE & THE LETTER
+            setTimeout(() => {
+              startPreludeTransition();
+            }, 2600);
+
+          }, 400);
+
+        }, 1200);
+
+      }, 900);
+    }
+
+
+    /* =========================================================================
+       STAGE PRELUDE & THE LETTER CONTROLLER
+       ========================================================================= */
+    const preludeLine1 = document.getElementById("prelude-line-1");
+    const preludeLine2 = document.getElementById("prelude-line-2");
+
+    function startPreludeTransition() {
+      switchStage(stageQuestion, stagePrelude, 1000);
+
+      setTimeout(() => {
+        preludeLine1.style.opacity = "1";
+
+        setTimeout(() => {
+          preludeLine2.style.opacity = "1";
+
+          setTimeout(() => {
+            // Fade out prelude and transform into warm ivory paper
+            document.body.classList.add("paper-mode");
+            canvas.style.opacity = "0.15";
+
+            switchStage(stagePrelude, stageLetter, 1400);
+
+            setTimeout(() => {
+              startHandwritingLetter();
+            }, 1200);
+
+          }, 2400);
+
+        }, 1600);
+
+      }, 1200);
+    }
+
+
+    /* =========================================================================
+       STAGE 4: THE LETTER HANDWRITING ENGINE
+       Reveals handwritten love letter paragraph by paragraph with natural pace
+       ========================================================================= */
+    const letterSalutation = document.getElementById("letter-salutation");
+    const letterContent = document.getElementById("letter-content");
+    const letterSignoff = document.getElementById("letter-signoff");
+    const signoffHbd = document.getElementById("signoff-hbd");
+    const signoffWishes = document.getElementById("signoff-wishes");
+    const signoffName = document.getElementById("signoff-name");
+    const btnSkipHandwriting = document.getElementById("btn-skip-handwriting");
+
+    // Populate sign-off data
+    signoffHbd.textContent = finalWishes.heading;
+    signoffWishes.innerHTML = finalWishes.message.replace(/\n\n/g, "<br/><br/>").replace(/\n/g, "<br/>");
+    signoffName.textContent = senderName;
+
+    let isHandwritingActive = false;
+    let skipRequested = false;
+
+    btnSkipHandwriting.addEventListener("click", () => {
+      skipRequested = true;
+      btnSkipHandwriting.style.display = "none";
+      renderFullLetterInstantly();
+    });
+
+    async function startHandwritingLetter() {
+      isHandwritingActive = true;
+
+      // 1. Write "Dear [NAME],"
+      const salutationText = `Dear ${boyfriendName},`;
+      await typeOutText(letterSalutation, salutationText, 65);
+
+      if (skipRequested) return;
+      await sleep(700);
+
+      // 2. Iterate through letter sections
+      for (let i = 0; i < letterSections.length; i++) {
+        if (skipRequested) break;
+        const section = letterSections[i];
+
+        if (section.type === "text") {
+          const p = document.createElement("div");
+          p.className = "letter-paragraph";
+          letterContent.appendChild(p);
+
+          await typeOutText(p, section.content.trim(), 38);
+          await sleep(650);
+
+        } else if (section.type === "image") {
+          const photoWrapper = document.createElement("div");
+          photoWrapper.className = "letter-photo-wrapper";
+
+          const img = document.createElement("img");
+          img.src = section.src;
+          img.alt = section.caption || "Letter photo";
+          img.referrerPolicy = "no-referrer";
+          img.onerror = function() {
+            this.style.display = "none";
+          };
+
+          photoWrapper.appendChild(img);
+
+          if (section.caption) {
+            const cap = document.createElement("div");
+            cap.className = "letter-photo-caption";
+            cap.textContent = section.caption;
+            photoWrapper.appendChild(cap);
+          }
+
+          photoWrapper.addEventListener("click", () => {
+            if (section.src) openLightbox([section.src], 0);
+          });
+
+          letterContent.appendChild(photoWrapper);
+          await sleep(150);
+          photoWrapper.classList.add("visible");
+          await sleep(800);
+
+        } else if (section.type === "double-image") {
+          const multiGrid = document.createElement("div");
+          multiGrid.className = "letter-multi-photos";
+
+          const imgList = [];
+
+          section.images.forEach((item, idx) => {
+            imgList.push(item.src);
+            const photoWrapper = document.createElement("div");
+            photoWrapper.className = "letter-photo-wrapper";
+
+            const img = document.createElement("img");
+            img.src = item.src;
+            img.alt = item.caption || `Letter collage ${idx + 1}`;
+            img.referrerPolicy = "no-referrer";
+            img.onerror = function() {
+              this.style.display = "none";
+            };
+
+            photoWrapper.appendChild(img);
+
+            if (item.caption) {
+              const cap = document.createElement("div");
+              cap.className = "letter-photo-caption";
+              cap.textContent = item.caption;
+              photoWrapper.appendChild(cap);
+            }
+
+            photoWrapper.addEventListener("click", () => {
+              openLightbox(imgList, idx);
+            });
+
+            multiGrid.appendChild(photoWrapper);
+            setTimeout(() => photoWrapper.classList.add("visible"), 200 * idx + 100);
+          });
+
+          letterContent.appendChild(multiGrid);
+          await sleep(900);
+        }
+      }
+
+      // 3. Final Sign-off Reveal
+      if (!skipRequested) {
+        await sleep(500);
+        letterSignoff.classList.add("visible");
+        btnSkipHandwriting.style.display = "none";
+      }
+    }
+
+    // Helper: Letter-by-letter handwriting typing with blinking cursor
+    function typeOutText(container, text, charDelay = 40) {
+      return new Promise((resolve) => {
+        let index = 0;
+        const cursor = document.createElement("span");
+        cursor.className = "writing-cursor";
+        container.appendChild(cursor);
+
+        function typeNext() {
+          if (skipRequested) {
+            cursor.remove();
+            container.textContent = text;
+            resolve();
+            return;
+          }
+
+          if (index < text.length) {
+            const char = text[index];
+            if (char === "\n") {
+              container.insertBefore(document.createElement("br"), cursor);
+            } else {
+              container.insertBefore(document.createTextNode(char), cursor);
+            }
+            index++;
+
+            // Variable human writing cadence
+            let delay = charDelay + (Math.random() * 20 - 10);
+            if (char === "，" || char === "。") delay += 180;
+            if (char === "？" || char === "！" || char === "—") delay += 240;
+
+            setTimeout(typeNext, delay);
+          } else {
+            // Remove cursor after finished paragraph
+            setTimeout(() => {
+              cursor.remove();
+              resolve();
+            }, 350);
+          }
+        }
+
+        typeNext();
+      });
+    }
+
+    function renderFullLetterInstantly() {
+      letterSalutation.textContent = `Dear ${boyfriendName},`;
+      letterContent.innerHTML = "";
+
+      letterSections.forEach(section => {
+        if (section.type === "text") {
+          const p = document.createElement("div");
+          p.className = "letter-paragraph";
+          p.textContent = section.content.trim();
+          letterContent.appendChild(p);
+        } else if (section.type === "image") {
+          const photoWrapper = document.createElement("div");
+          photoWrapper.className = "letter-photo-wrapper visible";
+
+          const img = document.createElement("img");
+          img.src = section.src;
+          img.alt = section.caption || "Letter photo";
+          img.referrerPolicy = "no-referrer";
+          img.onerror = function() { this.style.display = "none"; };
+
+          photoWrapper.appendChild(img);
+
+          if (section.caption) {
+            const cap = document.createElement("div");
+            cap.className = "letter-photo-caption";
+            cap.textContent = section.caption;
+            photoWrapper.appendChild(cap);
+          }
+
+          photoWrapper.addEventListener("click", () => {
+            if (section.src) openLightbox([section.src], 0);
+          });
+
+          letterContent.appendChild(photoWrapper);
+        } else if (section.type === "double-image") {
+          const multiGrid = document.createElement("div");
+          multiGrid.className = "letter-multi-photos";
+          const imgList = section.images.map(i => i.src);
+
+          section.images.forEach((item, idx) => {
+            const photoWrapper = document.createElement("div");
+            photoWrapper.className = "letter-photo-wrapper visible";
+
+            const img = document.createElement("img");
+            img.src = item.src;
+            img.alt = item.caption || `Letter collage ${idx + 1}`;
+            img.referrerPolicy = "no-referrer";
+            img.onerror = function() { this.style.display = "none"; };
+
+            photoWrapper.appendChild(img);
+
+            if (item.caption) {
+              const cap = document.createElement("div");
+              cap.className = "letter-photo-caption";
+              cap.textContent = item.caption;
+              photoWrapper.appendChild(cap);
+            }
+
+            photoWrapper.addEventListener("click", () => openLightbox(imgList, idx));
+            multiGrid.appendChild(photoWrapper);
+          });
+
+          letterContent.appendChild(multiGrid);
+        }
+      });
+
+      letterSignoff.classList.add("visible");
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      initAudio();
+      renderMemoryFragments();
+    });
   </script>
+
+  <!-- Vite module entry point fallback for dev container -->
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
